@@ -3,6 +3,12 @@ const mongoose = require("mongoose");
 
 const skillOfferSchema = new mongoose.Schema(
   {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true
+    },
+
     title: {
       type: String,
       required: true,
@@ -11,27 +17,19 @@ const skillOfferSchema = new mongoose.Schema(
 
     description: {
       type: String,
-      required: true
+      required: true,
+      trim: true
     },
 
     category: {
       type: String,
       required: true,
-      enum: [
-        "Music",
-        "Languages",
-        "Tech",
-        "Cooking",
-        "Crafts",
-        "Fitness",
-        "Academic",
-        "Other"
-      ]
+      trim: true
     },
 
-    owner: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+    level: {
+      type: String,
+      enum: ["Beginner", "Intermediate", "Advanced"],
       required: true
     }
   },
@@ -40,9 +38,6 @@ const skillOfferSchema = new mongoose.Schema(
   }
 );
 
-const SkillOffer = mongoose.model(
-  "SkillOffer",
-  skillOfferSchema
-);
+const SkillOffer = mongoose.model("SkillOffer", skillOfferSchema);
 
 module.exports = SkillOffer;
