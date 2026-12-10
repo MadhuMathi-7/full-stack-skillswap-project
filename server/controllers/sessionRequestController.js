@@ -199,11 +199,81 @@ const rejectSessionRequest = async (req, res) => {
         });
     }
 };
+const confirmSessionCompletion = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const sessionRequest = await SessionRequest.findById(id);
+
+    if (!sessionRequest) {
+      return res.status(404).json({
+        message: "Session request not found",
+      });
+    }
+
+    if (sessionRequest.status !== "accepted") {
+      return res.status(400).json({
+        message: "Only accepted sessions can be completed",
+      });
+    }
+
+    const userId = req.user._id.toString();
+
+    const requesterId = sessionRequest.requester.toString();
+    const providerId = sessionRequest.provider.toString();
+
+    if (userId === requesterId) {
+      if (sessionRequest.requesterConfirmedCompletion) {
+        return res.status(400).json({
+          message: "You have already confirmed completion",
+        });
+      }
+
+      sessionRequest.requesterConfirmedCompletion = true;
+    } else if (userId === providerId) {
+      if (sessionRequest.providerConfirmedCompletion) {
+        return res.status(400).json({
+          message: "You have already confirmed completion",
+        });
+      }
+
+      sessionRequest.providerConfirmedCompletion = true;
+    } else {
+      return res.status(403).json({
+        message: "You are not allowed to confirm this session",
+      });
+    }
+
+    if (
+      sessionRequest.requesterConfirmedCompletion &&
+      sessionRequest.providerConfirmedCompletion
+    ) {
+      sessionRequest.status = "completed";
+      sessionRequest.completedAt = new Date();
+    }
+
+    await sessionRequest.save();
+
+    return res.status(200).json({
+      message:
+        sessionRequest.status === "completed"
+          ? "Session completed successfully"
+          : "Completion confirmed. Waiting for the other user.",
+      sessionRequest,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Error confirming session completion",
+      error: error.message,
+    });
+  }
+};
 
 module.exports = {
     createSessionRequest,
     getSentRequests,
     getReceivedRequests,
     acceptSessionRequest,
+    confirmSessionCompletion,
     rejectSessionRequest
 };

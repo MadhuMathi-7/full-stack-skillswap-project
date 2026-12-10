@@ -50,6 +50,20 @@ const sessionRequestSchema = new mongoose.Schema(
         "completed"
       ],
       default: "pending"
+    },
+    requesterConfirmedCompletion: {
+       type: Boolean,
+       default: false
+    },
+
+    providerConfirmedCompletion: {
+       type: Boolean,
+       default: false
+    },
+
+    completedAt: {
+        type: Date,
+        default: null
     }
   },
   {

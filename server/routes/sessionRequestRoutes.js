@@ -6,6 +6,7 @@ const {
     getSentRequests,
     getReceivedRequests,
     acceptSessionRequest,
+    confirmSessionCompletion,
     rejectSessionRequest
 } = require("../controllers/sessionRequestController");
 
@@ -25,5 +26,6 @@ router.patch("/:id/accept", authenticate, acceptSessionRequest);
 
 // Reject a session request
 router.patch("/:id/reject", authenticate, rejectSessionRequest);
+router.patch("/:id/confirm-completion", authenticate, confirmSessionCompletion);
 
 module.exports = router;
