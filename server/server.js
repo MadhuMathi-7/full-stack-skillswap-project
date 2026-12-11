@@ -1,3 +1,4 @@
+const ledgerRoutes = require("./routes/ledgerRoutes");
 const sessionRequestRoutes = require("./routes/sessionRequestRoutes");
 const skillOfferRoutes = require("./routes/skillOfferRoutes");
 const express = require("express");
@@ -14,6 +15,7 @@ app.use(cors());
 app.use(express.json());
 app.use("/api/skills", skillOfferRoutes);
 app.use("/api/session-requests", sessionRequestRoutes);
+app.use("/api/ledger", ledgerRoutes);
 
 // Authentication routes
 app.use("/api/auth", authRoutes);

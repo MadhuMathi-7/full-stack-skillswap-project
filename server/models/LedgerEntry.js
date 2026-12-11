@@ -42,5 +42,14 @@ const LedgerEntry = mongoose.model(
   "LedgerEntry",
   ledgerEntrySchema
 );
-
+// Prevent duplicate session transactions
+ledgerEntrySchema.index(
+  { type: 1, request: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      type: "session"
+    }
+  }
+);
 module.exports = LedgerEntry;

@@ -1,4 +1,4 @@
-
+const LedgerEntry = require("../models/LedgerEntry");
 const SessionRequest = require("../models/SessionRequest");
 const SkillOffer = require("../models/SkillOffer");
 const { z } = require("zod");
@@ -37,6 +37,35 @@ const createSessionRequest = async (req, res) => {
                 message: "You cannot request your own skill offer"
             });
         }
+        // Calculate requester's available balance
+const receivedEntries = await LedgerEntry.find({
+    to: req.user._id
+});
+
+const spentEntries = await LedgerEntry.find({
+    from: req.user._id
+});
+
+const totalReceived = receivedEntries.reduce(
+    (total, entry) => total + entry.hours,
+    0
+);
+
+const totalSpent = spentEntries.reduce(
+    (total, entry) => total + entry.hours,
+    0
+);
+
+const balance = totalReceived - totalSpent;
+
+// Check whether the requester has enough hours
+if (balance < hours) {
+    return res.status(400).json({
+        message: "Insufficient time balance",
+        availableHours: balance,
+        requiredHours: hours
+    });
+}
 
         const sessionRequest = await SessionRequest.create({
             offer: skillOffer._id,
@@ -245,12 +274,29 @@ const confirmSessionCompletion = async (req, res) => {
     }
 
     if (
-      sessionRequest.requesterConfirmedCompletion &&
-      sessionRequest.providerConfirmedCompletion
-    ) {
-      sessionRequest.status = "completed";
-      sessionRequest.completedAt = new Date();
-    }
+  sessionRequest.requesterConfirmedCompletion &&
+  sessionRequest.providerConfirmedCompletion
+) {
+  // Check whether a transaction already exists
+  const existingEntry = await LedgerEntry.findOne({
+    type: "session",
+    request: sessionRequest._id
+  });
+
+  // Create one transaction only
+  if (!existingEntry) {
+    await LedgerEntry.create({
+      hours: sessionRequest.hours,
+      type: "session",
+      from: sessionRequest.requester,
+      to: sessionRequest.provider,
+      request: sessionRequest._id
+    });
+  }
+
+  sessionRequest.status = "completed";
+  sessionRequest.completedAt = new Date();
+}
 
     await sessionRequest.save();
 
