@@ -6,7 +6,8 @@ const router = express.Router();
 const {
   registerUser,
   loginUser,
-  getMe
+  getMe,
+  updateProfile
 } = require("../controllers/authController");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -15,7 +16,8 @@ const authMiddleware = require("../middleware/authMiddleware");
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 
-// Protected route
+// Protected routes
 router.get("/me", authMiddleware, getMe);
+router.patch("/me", authMiddleware, updateProfile);
 
 module.exports = router;

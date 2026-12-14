@@ -232,9 +232,64 @@ const getMe = async (req, res) => {
   }
 };
 
+// UPDATE USER PROFILE
+const updateProfile = async (req, res) => {
+  try {
+    const updateSchema = z.object({
+      name: z.string().trim().min(2, "Name must have at least 2 characters").optional(),
+      bio: z.string().trim().max(300, "Bio cannot exceed 300 characters").optional()
+    }).refine(
+      (data) => data.name !== undefined || data.bio !== undefined,
+      { message: "Provide at least one field to update" }
+    );
+
+    const result = updateSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: result.error.issues
+      });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.userId,
+      result.data,
+      {
+        new: true,
+        runValidators: true
+      }
+    ).select("-passwordHash");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    return res.status(200).json({
+      message: "Profile updated successfully",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        bio: user.bio
+      }
+    });
+
+  } catch (error) {
+    console.error("Update profile error:", error);
+
+    return res.status(500).json({
+      message: "Unable to update profile"
+    });
+  }
+};
+
 // Export all controllers
 module.exports = {
   registerUser,
   loginUser,
-  getMe
+  getMe,
+  updateProfile
 };

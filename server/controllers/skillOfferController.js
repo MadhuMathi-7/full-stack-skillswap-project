@@ -58,6 +58,28 @@ const getAllSkillOffers = async (req, res) => {
     }
 };
 
+// Get My Skill Offers
+const getMySkillOffers = async (req, res) => {
+    try {
+        const skillOffers = await SkillOffer.find({
+            user: req.user._id
+        })
+            .populate("user", "name email")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            count: skillOffers.length,
+            skillOffers
+        });
+    } catch (error) {
+        console.error("Get my skill offers error:", error);
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+    }
+};
+
+
 // 3. Get Skill Offer By ID
 const getSkillOfferById = async (req, res) => {
     try {
@@ -177,6 +199,7 @@ const deleteSkillOffer = async (req, res) => {
 module.exports = {
     createSkillOffer,
     getAllSkillOffers,
+    getMySkillOffers,
     getSkillOfferById,
     updateSkillOffer,
     deleteSkillOffer

@@ -20,6 +20,24 @@ const userSchema = new mongoose.Schema(
     passwordHash: {
       type: String,
       required: true
+    },
+
+    bio: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+
+    location: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+
+    profilePicture: {
+      type: String,
+      trim: true,
+      default: ""
     }
   },
   {
