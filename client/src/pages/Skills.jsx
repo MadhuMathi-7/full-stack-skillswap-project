@@ -13,8 +13,11 @@ function Skills() {
   const fetchSkills = async () => {
     try {
       setLoading(true);
+
       const data = await getAllSkills();
+
       console.log("Skill Offers API Response:", data);
+
       setSkills(data.skillOffers || []);
       setError("");
     } catch (err) {
@@ -83,8 +86,16 @@ function Skills() {
 
               <p>
                 <strong>Provider:</strong>{" "}
-                {skill.provider?.name || "Unknown"}
+                {skill.user?.name || "Unknown"}
               </p>
+
+              <button
+                onClick={() =>
+                  navigate(`/send-request/${skill._id}`)
+                }
+              >
+                Send Request
+              </button>
 
               <button
                 onClick={() =>
