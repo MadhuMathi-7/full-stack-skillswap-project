@@ -6,6 +6,10 @@ import {
   confirmSessionCompletion,
 } from "../services/sessionService";
 
+import Icon from "../components/Icon";
+import Loader from "../components/Loader";
+import StatusBadge from "../components/StatusBadge";
+
 function SentRequests() {
   const navigate = useNavigate();
 
@@ -53,76 +57,87 @@ function SentRequests() {
   };
 
   if (loading) {
-    return <h2>Loading sent requests...</h2>;
+    return <Loader text="Loading sent requests..." />;
   }
 
   return (
-    <div className="dashboard-container">
-      <h1>My Sent Requests</h1>
+    <div className="page">
+      <header className="page-header">
+        <div>
+          <p className="page-eyebrow">Sessions</p>
+          <h1 className="page-title">My Sent Requests</h1>
+          <p className="page-subtitle">Track the sessions you have requested.</p>
+        </div>
+        <button className="btn btn-secondary" onClick={() => navigate("/skills")}>
+          <Icon name="search" size={16} />
+          Explore Skills
+        </button>
+      </header>
 
-      {error && <p className="error-message">{error}</p>}
+      {error && <div className="alert alert-error">{error}</div>}
 
       {requests.length === 0 ? (
-        <div className="dashboard-card">
+        <div className="card empty-state">
+          <span className="empty-icon"><Icon name="outbox" size={24} /></span>
+          <h3>No requests sent yet</h3>
           <p>You haven't sent any session requests yet.</p>
-
-          <button onClick={() => navigate("/skills")}>
+          <button className="btn btn-primary" onClick={() => navigate("/skills")}>
             Explore Skills
           </button>
         </div>
       ) : (
-        <div className="skills-grid">
+        <div className="card-grid">
           {requests.map((request) => (
-            <div className="dashboard-card" key={request._id}>
-              <h2>{request.offer?.title || "Skill Offer"}</h2>
+            <article className="card item-card" key={request._id}>
+              <div className="item-card-head">
+                <h2 className="item-title">{request.offer?.title || "Skill Offer"}</h2>
+                <StatusBadge status={request.status} />
+              </div>
 
-              <p>
-                <strong>Provider:</strong>{" "}
-                {request.provider?.name || "Unknown"}
-              </p>
+              <div className="provider" style={{ marginBottom: 16 }}>
+                <span className="avatar">
+                  {(request.provider?.name || "?").charAt(0).toUpperCase()}
+                </span>
+                <div>
+                  <div className="provider-name">{request.provider?.name || "Unknown"}</div>
+                  <div className="provider-role">Provider</div>
+                </div>
+              </div>
 
-              <p>
-                <strong>Hours:</strong> {request.hours}
-              </p>
+              <div className="meta-list">
+                <div className="meta-row">
+                  <span className="meta-label">Hours</span>
+                  <span className="meta-value">{request.hours}</span>
+                </div>
+                  <div className="meta-row">
+                    <span className="meta-label">Requested on</span>
+                    <span className="meta-value">
+                      {request.createdAt
+                        ? new Date(request.createdAt).toLocaleDateString()
+                        : "Not available"}
+                    </span>
+                  </div>
+              </div>
 
-              <p>
-                <strong>Message:</strong>{" "}
-                {request.message || "No message"}
-              </p>
+              <p className="message-box">“{request.message || "No message"}”</p>
 
-              <p>
-                <strong>Status:</strong>{" "}
-                {request.status || "Unknown"}
-              </p>
-
-              <p>
-                <strong>Requested on:</strong>{" "}
-                {request.createdAt
-                  ? new Date(request.createdAt).toLocaleDateString()
-                  : "Not available"}
-              </p>
-
-              {/* Requester confirms completion */}
+              {/* Confirm completion */}
               {request.status === "accepted" && (
-                <button
-                  onClick={() =>
-                    handleCompletion(request._id)
-                  }
-                  disabled={processingId === request._id}
-                >
-                  {processingId === request._id
-                    ? "Processing..."
-                    : "Confirm Completion"}
-                </button>
+                <div className="card-actions">
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={() => handleCompletion(request._id)}
+                    disabled={processingId === request._id}
+                  >
+                    <Icon name="check" size={15} />
+                    {processingId === request._id ? "Processing..." : "Confirm Completion"}
+                  </button>
+                </div>
               )}
-            </div>
+            </article>
           ))}
         </div>
       )}
-
-      <button onClick={() => navigate("/skills")}>
-        Explore More Skills
-      </button>
     </div>
   );
 }

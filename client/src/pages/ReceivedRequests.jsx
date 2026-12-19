@@ -8,6 +8,10 @@ import {
   confirmSessionCompletion,
 } from "../services/sessionService";
 
+import Icon from "../components/Icon";
+import Loader from "../components/Loader";
+import StatusBadge from "../components/StatusBadge";
+
 function ReceivedRequests() {
   const navigate = useNavigate();
 
@@ -76,93 +80,101 @@ function ReceivedRequests() {
   };
 
   if (loading) {
-    return <h2>Loading received requests...</h2>;
+    return <Loader text="Loading received requests..." />;
   }
 
   return (
-    <div className="dashboard-container">
-      <h1>Received Session Requests</h1>
+    <div className="page">
+      <header className="page-header">
+        <div>
+          <p className="page-eyebrow">Sessions</p>
+          <h1 className="page-title">Received Session Requests</h1>
+          <p className="page-subtitle">Respond to learners who want to learn from you.</p>
+        </div>
+        <button className="btn btn-secondary" onClick={() => navigate("/skills")}>
+          <Icon name="search" size={16} />
+          Explore Skills
+        </button>
+      </header>
 
-      {error && <p className="error-message">{error}</p>}
+      {error && <div className="alert alert-error">{error}</div>}
 
       {requests.length === 0 ? (
-        <div className="dashboard-card">
-          <h2>No Requests Yet</h2>
+        <div className="card empty-state">
+          <span className="empty-icon"><Icon name="inbox" size={24} /></span>
+          <h3>No requests yet</h3>
           <p>You haven't received any session requests yet.</p>
-
-          <button onClick={() => navigate("/skills")}>
+          <button className="btn btn-primary" onClick={() => navigate("/skills")}>
             Explore Skills
           </button>
         </div>
       ) : (
-        <div className="skills-grid">
+        <div className="card-grid">
           {requests.map((request) => (
-            <div className="dashboard-card" key={request._id}>
-              <h2>{request.offer?.title || "Skill Offer"}</h2>
+            <article className="card item-card" key={request._id}>
+              <div className="item-card-head">
+                <h2 className="item-title">{request.offer?.title || "Skill Offer"}</h2>
+                <StatusBadge status={request.status} />
+              </div>
 
-              <p>
-                <strong>Requester:</strong>{" "}
-                {request.requester?.name || "Unknown"}
-              </p>
-
-              <p>
-                <strong>Hours:</strong> {request.hours}
-              </p>
-
-              <p>
-                <strong>Message:</strong>{" "}
-                {request.message || "No message"}
-              </p>
-
-              <p>
-                <strong>Status:</strong>{" "}
-                {request.status || "Unknown"}
-              </p>
-
-              {/* Accept and Reject buttons */}
-              {request.status === "pending" && (
+              <div className="provider" style={{ marginBottom: 16 }}>
+                <span className="avatar">
+                  {(request.requester?.name || "?").charAt(0).toUpperCase()}
+                </span>
                 <div>
-                  <button
-                    onClick={() =>
-                      handleAction(request._id, "accept")
-                    }
-                    disabled={processingId === request._id}
-                  >
-                    {processingId === request._id
-                      ? "Processing..."
-                      : "Accept"}
-                  </button>
+                  <div className="provider-name">{request.requester?.name || "Unknown"}</div>
+                  <div className="provider-role">Requester</div>
+                </div>
+              </div>
 
+              <div className="meta-list">
+                <div className="meta-row">
+                  <span className="meta-label">Hours</span>
+                  <span className="meta-value">{request.hours}</span>
+                </div>
+              </div>
+
+              <p className="message-box">“{request.message || "No message"}”</p>
+
+                {/* Accept and Reject buttons */}
+                {request.status === "pending" && (
+                  <div className="card-actions">
+                    <button
+                      className="btn btn-success btn-sm"
+                      onClick={() => handleAction(request._id, "accept")}
+                      disabled={processingId === request._id}
+                    >
+                      <Icon name="check" size={15} />
+                      {processingId === request._id ? "Processing..." : "Accept"}
+                    </button>
+                    <button
+                      className="btn btn-danger-ghost btn-sm"
+                      onClick={() => handleAction(request._id, "reject")}
+                      disabled={processingId === request._id}
+                    >
+                      <Icon name="x" size={15} />
+                      Reject
+                    </button>
+                  </div>
+                )}
+
+              {/* Confirm completion */}
+              {request.status === "accepted" && (
+                <div className="card-actions">
                   <button
-                    onClick={() =>
-                      handleAction(request._id, "reject")
-                    }
+                    className="btn btn-primary btn-sm"
+                    onClick={() => handleCompletion(request._id)}
                     disabled={processingId === request._id}
                   >
-                    Reject
+                    <Icon name="check" size={15} />
+                    {processingId === request._id ? "Processing..." : "Confirm Completion"}
                   </button>
                 </div>
               )}
-
-              {/* Confirm Completion button */}
-              {request.status === "accepted" && (
-                <button
-                  onClick={() => handleCompletion(request._id)}
-                  disabled={processingId === request._id}
-                >
-                  {processingId === request._id
-                    ? "Processing..."
-                    : "Confirm Completion"}
-                </button>
-              )}
-            </div>
+            </article>
           ))}
         </div>
       )}
-
-      <button onClick={() => navigate("/dashboard")}>
-        Back to Dashboard
-      </button>
     </div>
   );
 }

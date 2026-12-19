@@ -3,6 +3,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAllSkills, deleteSkill } from "../services/skillService";
 
+import Icon from "../components/Icon";
+import Loader from "../components/Loader";
+import { getUserIdFromToken } from "../utils/auth";
+
+
 function Skills() {
   const navigate = useNavigate();
 
@@ -51,67 +56,99 @@ function Skills() {
   };
 
   if (loading) {
-    return <h2>Loading skill offers...</h2>;
+    return <Loader text="Loading skill offers..." />;
   }
 
   if (error) {
-    return <p className="error-message">{error}</p>;
+    return <div className="page"><p className="alert alert-error">{error}</p></div>;
   }
 
-  return (
-    <div className="dashboard-container">
-      <h1>Explore Skill Offers</h1>
+  // Logged-in user's ID, read from the JWT payload (used only to show owner actions)
+  const currentUserId = getUserIdFromToken();
 
-      <button onClick={() => navigate("/create-skill")}>
-        Create New Skill Offer
-      </button>
+  return (
+    <div className="page">
+      <header className="page-header">
+        <div>
+          <p className="page-eyebrow">Skills</p>
+          <h1 className="page-title">Explore Skill Offers</h1>
+          <p className="page-subtitle">Find something new to learn from the community.</p>
+        </div>
+        <button className="btn btn-primary" onClick={() => navigate("/create-skill")}>
+          <Icon name="plus" size={16} />
+          Create Skill Offer
+        </button>
+      </header>
 
       {skills.length === 0 ? (
-        <p>No skill offers available yet.</p>
+        <div className="card empty-state">
+          <span className="empty-icon"><Icon name="search" size={24} /></span>
+          <h3>No skill offers yet</h3>
+          <p>Be the first to share a skill with the community.</p>
+          <button className="btn btn-primary" onClick={() => navigate("/create-skill")}>
+            Create Skill Offer
+          </button>
+        </div>
       ) : (
-        <div className="skills-grid">
-          {skills.map((skill) => (
-            <div className="dashboard-card" key={skill._id}>
-              <h2>{skill.title}</h2>
+        <div className="card-grid">
+          {skills.map((skill) => {
+            const isOwner = String(skill.user?._id) === String(currentUserId);
 
-              <p>{skill.description}</p>
+            return (
+              <article className="card item-card" key={skill._id}>
+                <div className="chip-row">
+                  <span className="chip"><Icon name="tag" size={12} />{skill.category}</span>
+                  {skill.level && (
+                    <span className={`chip chip-level-${skill.level?.toLowerCase()}`}>
+                      {skill.level}
+                    </span>
+                  )}
+                </div>
 
-              <p>
-                <strong>Category:</strong> {skill.category}
-              </p>
+                <h2 className="item-title">{skill.title}</h2>
+                <p className="item-desc">{skill.description}</p>
 
-              <p>
-                <strong>Level:</strong> {skill.level}
-              </p>
+                <div className="provider">
+                  <span className="avatar">
+                    {(skill.user?.name || "?").charAt(0).toUpperCase()}
+                  </span>
+                  <div>
+                    <div className="provider-name">{skill.user?.name || "Unknown"}</div>
+                    <div className="provider-role">{isOwner ? "You" : "Provider"}</div>
+                  </div>
+                </div>
 
-              <p>
-                <strong>Provider:</strong>{" "}
-                {skill.user?.name || "Unknown"}
-              </p>
-
-              <button
-                onClick={() =>
-                  navigate(`/send-request/${skill._id}`)
-                }
-              >
-                Send Request
-              </button>
-
-              <button
-                onClick={() =>
-                  navigate(`/edit-skill/${skill._id}`)
-                }
-              >
-                Edit
-              </button>
-
-              <button
-                onClick={() => handleDelete(skill._id)}
-              >
-                Delete
-              </button>
-            </div>
-          ))}
+                <div className="card-actions">
+                  {isOwner ? (
+                    <>
+                      <button
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => navigate(`/edit-skill/${skill._id}`)}
+                      >
+                        <Icon name="edit" size={15} />
+                        Edit
+                      </button>
+                      <button
+                        className="btn btn-danger-ghost btn-sm"
+                        onClick={() => handleDelete(skill._id)}
+                      >
+                        <Icon name="trash" size={15} />
+                        Delete
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      className="btn btn-primary btn-sm"
+                      onClick={() => navigate(`/send-request/${skill._id}`)}
+                    >
+                      <Icon name="send" size={15} />
+                      Send Request
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

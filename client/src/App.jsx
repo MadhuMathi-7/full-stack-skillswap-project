@@ -15,6 +15,7 @@ import ReceivedRequests from "./pages/ReceivedRequests";
 import TransactionHistory from "./pages/TransactionHistory";
 
 import ProtectedRoute from "./components/ProtectedRoute";
+import AppLayout from "./components/AppLayout";
 
 function App() {
   return (
@@ -27,17 +28,19 @@ function App() {
 
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/skills" element={<Skills />} />
-          <Route path="/my-skills" element={<MySkills />} />
-          <Route path="/create-skill" element={<CreateSkill />} />
-          <Route path="/edit-skill/:id" element={<EditSkill />} />
-          <Route path="/send-request" element={<SendRequest />} />
-          <Route path="/send-request/:offerId" element={<SendRequest />} />
-          <Route path="/sent-requests" element={<SentRequests />} />
-          <Route path="/received-requests" element={<ReceivedRequests />} />
-          <Route path="/transaction-history" element={<TransactionHistory />} />
+          <Route element={<AppLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/skills" element={<Skills />} />
+            <Route path="/my-skills" element={<MySkills />} />
+            <Route path="/create-skill" element={<CreateSkill />} />
+            <Route path="/edit-skill/:id" element={<EditSkill />} />
+            <Route path="/send-request" element={<SendRequest />} />
+            <Route path="/send-request/:offerId" element={<SendRequest />} />
+            <Route path="/sent-requests" element={<SentRequests />} />
+            <Route path="/received-requests" element={<ReceivedRequests />} />
+            <Route path="/transaction-history" element={<TransactionHistory />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>

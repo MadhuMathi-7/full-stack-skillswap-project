@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../services/authService";
 
+import AuthLayout from "../components/AuthLayout";
+
 function Register() {
   const navigate = useNavigate();
 
@@ -38,17 +40,19 @@ function Register() {
     }
   };
 
+
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <h1>Join SkillSwap</h1>
-        <p>Create your account and start exchanging skills.</p>
+    <AuthLayout>
+      <h1>Create your account</h1>
+      <p>Join SkillSwap and start exchanging skills.</p>
 
-        {error && <div className="error-message">{error}</div>}
+      {error && <div className="alert alert-error">{error}</div>}
 
-        <form onSubmit={handleSubmit}>
-          <label>Full Name</label>
+      <form className="form" onSubmit={handleSubmit}>
+        <div className="field">
+          <label htmlFor="name">Full name</label>
           <input
+            id="name"
             type="text"
             name="name"
             placeholder="Enter your full name"
@@ -56,38 +60,44 @@ function Register() {
             onChange={handleChange}
             required
           />
+        </div>
 
-          <label>Email Address</label>
+        <div className="field">
+          <label htmlFor="email">Email address</label>
           <input
+            id="email"
             type="email"
             name="email"
-            placeholder="Enter your email"
+            placeholder="you@example.com"
             value={formData.email}
             onChange={handleChange}
             required
           />
+        </div>
 
-          <label>Password</label>
+        <div className="field">
+          <label htmlFor="password">Password</label>
           <input
+            id="password"
             type="password"
             name="password"
-            placeholder="Create a password"
+            placeholder="At least 8 characters"
             value={formData.password}
             onChange={handleChange}
             minLength={8}
             required
           />
+        </div>
 
-          <button type="submit" disabled={loading}>
-            {loading ? "Creating Account..." : "Create Account"}
-          </button>
-        </form>
+        <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
+          {loading ? "Creating account..." : "Create account"}
+        </button>
+      </form>
 
-        <p className="auth-footer">
-          Already have an account? <Link to="/login">Login</Link>
-        </p>
-      </div>
-    </div>
+      <p className="auth-footer">
+        Already have an account? <Link to="/login">Log in</Link>
+      </p>
+    </AuthLayout>
   );
 }
 

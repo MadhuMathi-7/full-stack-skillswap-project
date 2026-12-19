@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { updateProfile } from "../services/authService";
 
+import Loader from "../components/Loader";
+
 function Profile() {
   const [user, setUser] = useState(null);
   const [name, setName] = useState("");
@@ -62,41 +64,74 @@ function Profile() {
   };
 
   if (!user) {
-    return <p>Loading profile...</p>;
+    return error ? (
+      <div className="page"><p className="alert alert-error">{error}</p></div>
+    ) : (
+      <Loader text="Loading profile..." />
+    );
   }
 
   return (
-    <div className="dashboard-container">
-      <h1>My Profile</h1>
+    <div className="page page-narrow">
+      <header className="page-header">
+        <div>
+          <p className="page-eyebrow">Account</p>
+          <h1 className="page-title">My Profile</h1>
+          <p className="page-subtitle">Update how other members see you.</p>
+        </div>
+      </header>
 
-      <div className="dashboard-card">
-        <form onSubmit={handleSubmit}>
-          <p><strong>Email:</strong> {user.email}</p>
+      <div className="card">
+        <div className="profile-head">
+          <span className="avatar avatar-lg">
+            {user.name?.charAt(0).toUpperCase()}
+          </span>
+          <div>
+            <h2>{user.name}</h2>
+            <p>{user.email}</p>
+          </div>
+        </div>
 
-          <label>Name</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            minLength={2}
-          />
+        {message && <div className="alert alert-success">{message}</div>}
+        {error && <div className="alert alert-error">{error}</div>}
 
-          <label>Bio</label>
-          <textarea
-            value={bio}
-            onChange={(e) => setBio(e.target.value)}
-            maxLength={300}
-            rows={4}
-          />
+        <form className="form" onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input id="email" type="email" value={user.email} disabled />
+          </div>
 
-          <button type="submit" disabled={loading}>
-            {loading ? "Saving..." : "Save Changes"}
-          </button>
+          <div className="field">
+            <label htmlFor="name">Name</label>
+            <input
+              id="name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              minLength={2}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="bio">Bio</label>
+            <textarea
+              id="bio"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              maxLength={300}
+              rows={4}
+              placeholder="Tell others what you teach and what you want to learn"
+            />
+            <span className="field-hint">{bio.length}/300 characters</span>
+          </div>
+
+          <div className="form-actions">
+            <button type="submit" className="btn btn-primary" disabled={loading}>
+              {loading ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
         </form>
-
-        {message && <p>{message}</p>}
-        {error && <p className="error-message">{error}</p>}
       </div>
     </div>
   );

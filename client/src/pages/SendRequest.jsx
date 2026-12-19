@@ -4,6 +4,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getAllSkills } from "../services/skillService";
 import { createSessionRequest } from "../services/sessionService";
 
+import Icon from "../components/Icon";
+import Loader from "../components/Loader";
+
 function SendRequest() {
   const { offerId } = useParams();
   const navigate = useNavigate();
@@ -109,14 +112,15 @@ function SendRequest() {
   };
 
   if (loading) {
-    return <h2>Loading skill offers...</h2>;
+    return <Loader text="Loading skill offers..." />;
   }
 
   if (error && !skills.length) {
     return (
-      <div className="dashboard-container">
-        <p className="error-message">{error}</p>
-        <button onClick={() => navigate("/skills")}>
+      <div className="page page-narrow">
+        <div className="alert alert-error">{error}</div>
+        <button className="btn btn-secondary" onClick={() => navigate("/skills")}>
+          <Icon name="arrowLeft" size={16} />
           Back to Skills
         </button>
       </div>
@@ -124,77 +128,88 @@ function SendRequest() {
   }
 
   return (
-    <div className="dashboard-container">
-      <h1>Send Session Request</h1>
+    <div className="page page-narrow">
+      <header className="page-header">
+        <div>
+          <p className="page-eyebrow">Sessions</p>
+          <h1 className="page-title">Send Session Request</h1>
+          <p className="page-subtitle">
+            Hi {currentUser?.name || "Learner"}, choose a skill you would like to learn.
+          </p>
+        </div>
+      </header>
 
-      <p>
-        Welcome, {currentUser?.name || "Learner"}! Select a skill
-        you would like to learn.
-      </p>
-
-      {error && <p className="error-message">{error}</p>}
+      {error && <div className="alert alert-error">{error}</div>}
 
       {skills.length === 0 ? (
-        <div className="dashboard-card">
-          <p>No other users' skill offers are available.</p>
-          <button onClick={() => navigate("/skills")}>
+        <div className="card empty-state">
+          <span className="empty-icon"><Icon name="search" size={24} /></span>
+          <h3>No skill offers available</h3>
+          <p>No other users' skill offers are available right now.</p>
+          <button className="btn btn-primary" onClick={() => navigate("/skills")}>
             Explore Skills
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label>Select Skill Offer</label>
+        <div className="card">
+          <form className="form" onSubmit={handleSubmit}>
+            <div className="field">
+              <label htmlFor="offer">Skill offer</label>
+              <select
+                id="offer"
+                value={selectedOffer}
+                onChange={(e) => setSelectedOffer(e.target.value)}
+                required
+              >
+                <option value="">Choose a skill</option>
+                {skills.map((skill) => (
+                  <option key={skill._id} value={skill._id}>
+                    {skill.title} - {skill.user?.name || "Unknown Provider"}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            <select
-              value={selectedOffer}
-              onChange={(e) => setSelectedOffer(e.target.value)}
-              required
-            >
-              <option value="">Choose a skill</option>
+            <div className="field">
+              <label htmlFor="hours">Learning hours</label>
+              <input
+                id="hours"
+                type="number"
+                min="1"
+                max="3"
+                step="1"
+                value={hours}
+                onChange={(e) => setHours(e.target.value)}
+                required
+              />
+              <span className="field-hint">
+                Between 1 and 3 hours. Hours are deducted only after both of you confirm the session is complete.
+              </span>
+            </div>
 
-              {skills.map((skill) => (
-                <option key={skill._id} value={skill._id}>
-                  {skill.title} - {skill.user?.name || "Unknown Provider"}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="field">
+              <label htmlFor="message">Message</label>
+              <textarea
+                id="message"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Explain what you would like to learn..."
+                required
+              />
+            </div>
 
-          <div>
-            <label>Learning Hours (1–3)</label>
-
-            <input
-              type="number"
-              min="1"
-              max="3"
-              step="1"
-              value={hours}
-              onChange={(e) => setHours(e.target.value)}
-              required
-            />
-          </div>
-
-          <div>
-            <label>Request Message</label>
-
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Explain what you would like to learn..."
-              required
-            />
-          </div>
-
-          <button type="submit" disabled={submitting}>
-            {submitting ? "Sending..." : "Send Request"}
-          </button>
-        </form>
+            <div className="form-actions">
+              <button type="button" className="btn btn-secondary" onClick={() => navigate("/skills")}>
+                Back to Skills
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={submitting}>
+                <Icon name="send" size={16} />
+                {submitting ? "Sending..." : "Send Request"}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
-
-      <button onClick={() => navigate("/skills")}>
-        Back to Skills
-      </button>
     </div>
   );
 }

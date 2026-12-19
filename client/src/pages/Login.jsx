@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
 
+import AuthLayout from "../components/AuthLayout";
+
 function Login() {
   const navigate = useNavigate();
 
@@ -40,27 +42,32 @@ function Login() {
     }
   };
 
+
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <h1>Welcome Back!</h1>
-        <p>Login to continue your SkillSwap journey.</p>
+    <AuthLayout>
+      <h1>Welcome back</h1>
+      <p>Log in to continue your SkillSwap journey.</p>
 
-        {error && <div className="error-message">{error}</div>}
+      {error && <div className="alert alert-error">{error}</div>}
 
-        <form onSubmit={handleSubmit}>
-          <label>Email Address</label>
+      <form className="form" onSubmit={handleSubmit}>
+        <div className="field">
+          <label htmlFor="email">Email address</label>
           <input
+            id="email"
             type="email"
             name="email"
-            placeholder="Enter your email"
+            placeholder="you@example.com"
             value={formData.email}
             onChange={handleChange}
             required
           />
+        </div>
 
-          <label>Password</label>
+        <div className="field">
+          <label htmlFor="password">Password</label>
           <input
+            id="password"
             type="password"
             name="password"
             placeholder="Enter your password"
@@ -68,17 +75,17 @@ function Login() {
             onChange={handleChange}
             required
           />
+        </div>
 
-          <button type="submit" disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
-          </button>
-        </form>
+        <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
+          {loading ? "Logging in..." : "Log in"}
+        </button>
+      </form>
 
-        <p className="auth-footer">
-          Don't have an account? <Link to="/register">Register</Link>
-        </p>
-      </div>
-    </div>
+      <p className="auth-footer">
+        Don't have an account? <Link to="/register">Create one</Link>
+      </p>
+    </AuthLayout>
   );
 }
 
